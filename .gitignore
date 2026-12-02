@@ -1,0 +1,6 @@
+*.xcodeproj/
+build/
+simbuild/
+Payload/
+*.ipa
+.DS_Store

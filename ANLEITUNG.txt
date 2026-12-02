@@ -1,0 +1,79 @@
+SMIKR WECKER – ANLEITUNG
+========================
+
+Was ist das?
+  Ein Wecker fürs iPhone (ab iOS 26). Wenn er klingelt, drückst du "Gegenstand".
+  Ein Roulette wählt einen deiner Gegenstände. Den musst du holen und fotografieren.
+  Erst dann ist der Wecker aus.
+
+-------------------------------------------------
+A) APP AUFS IPHONE BRINGEN (mit Windows-PC)
+-------------------------------------------------
+Du brauchst: iPhone mit iOS 26, USB-Kabel, deine Apple-ID, den PC.
+
+1. App-Datei holen
+   - Auf GitHub in deinem Projekt "smikr-wecker" auf "Actions" klicken.
+   - Den neuesten grünen Lauf öffnen.
+   - Unten bei "Artifacts" auf "SmikrWecker-iPhone" klicken (Download).
+   - Die ZIP entpacken. Drin ist "SmikrWecker.ipa".
+
+2. Programme auf dem PC (einmalig)
+   - iTunes und iCloud von der Apple-Website (NICHT aus dem Microsoft Store):
+     https://www.apple.com/de/itunes/  (Windows-Version zum Download)
+   - Sideloadly: https://sideloadly.io  (kostenlos)
+
+3. Aufspielen
+   - iPhone per Kabel an den PC, entsperren, "Vertrauen" drücken.
+   - Sideloadly öffnen.
+   - Die Datei SmikrWecker.ipa in Sideloadly ziehen.
+   - Oben deine Apple-ID eintragen und "Start" drücken.
+     Das Passwort gibst DU in Sideloadly ein.
+
+4. Auf dem iPhone freischalten (einmalig)
+   - Einstellungen > Datenschutz & Sicherheit > Entwicklermodus > AN, iPhone startet neu.
+   - Einstellungen > Allgemein > VPN & Geräteverwaltung > deine Apple-ID > "Vertrauen".
+
+5. App öffnen
+   - Wecker erlauben (Frage beim ersten Wecker) und Kamera erlauben.
+
+WICHTIG: Ohne bezahltes Apple-Entwicklerkonto läuft die App nur 7 Tage.
+Dann Schritt 3 nochmal machen (gleiche .ipa-Datei). Deine Wecker und Fotos bleiben.
+
+-------------------------------------------------
+B) EINRICHTEN
+-------------------------------------------------
+1. Tab "Gegenstände": Hak an, was du hast (100 zur Auswahl).
+2. Bei jedem angehakten Gegenstand "TESTEN" drücken:
+   - 3 Fotos vom Gegenstand (verschiedene Seiten, nah dran, gutes Licht)
+   - 1 Probefoto vom Gegenstand
+   - 1 Foto von etwas ANDEREM (Wand, Tisch, Hand)
+   Nur getestete Gegenstände kommen ins Roulette.
+3. Tab "Wecker": "+ Neuer Wecker", Uhrzeit, Tage, Ton, Speichern.
+4. Tab "Mehr": "Test-Wecker in 1 Minute" zum Ausprobieren.
+
+-------------------------------------------------
+C) WENN ER KLINGELT
+-------------------------------------------------
+- "Gegenstand" drücken -> App geht auf -> "Gegenstand" -> Roulette dreht.
+- Gegenstand holen -> "Foto machen" -> wird er erkannt, ist der Wecker aus.
+- "Stopp" geht immer (Apple erlaubt nicht, den zu verstecken).
+  Aber dann klingelt es nach 1 Minute wieder, bis die Aufgabe geschafft ist
+  (höchstens 1 Stunde lang).
+- Notausweg: 30 Matheaufgaben (wenn der Gegenstand weg ist oder die Kamera spinnt).
+- Notruf geht immer: Seitentaste + Lautstärke-Taste gedrückt halten.
+
+-------------------------------------------------
+D) EHRLICH: WAS GEHT UND WAS NICHT
+-------------------------------------------------
+- Ausschalten oder Neustarten vom iPhone kann keine App verhindern.
+- Lautstärke beim Klingeln (Handy gesperrt) = iPhone-Lautstärke für Wecker.
+- Die Foto-Erkennung vergleicht mit deinen Testfotos. Sie ist nicht perfekt.
+  Klappt es schlecht: Gegenstand nochmal testen oder unter "Mehr" auf "Leicht" stellen.
+- Die Fotos bleiben nur auf deinem iPhone (nicht im iCloud-Backup).
+
+-------------------------------------------------
+E) FÜR SPÄTER (technisch)
+-------------------------------------------------
+- Code: Ordner "SmikrWecker" (Swift/SwiftUI, AlarmKit, Vision).
+- Gebaut wird auf GitHub (Datei .github/workflows/bauen.yml) mit XcodeGen (project.yml).
+- Icon und Töne erzeugt: python werkzeuge\erzeuge_dateien.py
