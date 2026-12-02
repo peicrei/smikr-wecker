@@ -1,0 +1,96 @@
+name: iPhone-App bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  bauen:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Code entpacken
+        run: |
+          if [ -f SmikrWecker-code.zip ]; then unzip -o -q SmikrWecker-code.zip; fi
+          ls -R SmikrWecker | head -40
+
+      - name: Xcode 26 waehlen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          if [ -z "$X" ]; then X=/Applications/Xcode.app; fi
+          echo "Nehme $X"
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Projekt erzeugen (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Fuer iPhone bauen (ohne Signatur)
+        run: |
+          xcodebuild -project SmikrWecker.xcodeproj -scheme SmikrWecker -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build-iphone.log 2>&1 \
+            || { grep -E "error:" build-iphone.log | sort -u | head -40 | sed -E 's/^.*\/SmikrWecker\//SmikrWecker\//' | sed 's/^/::error::/'; tail -30 build-iphone.log; exit 1; }
+          grep -E "warning:" build-iphone.log | grep "SmikrWecker/" | sort -u | head -60 || true
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/SmikrWecker.app Payload/
+          zip -qry SmikrWecker.ipa Payload
+          ls -la SmikrWecker.ipa
+
+      - name: IPA hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmikrWecker-iPhone
+          path: SmikrWecker.ipa
+
+      - name: Bauprotokoll hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bauprotokoll
+          path: build-*.log
+
+      - name: Simulator-Bilder machen
+        continue-on-error: true
+        run: |
+          xcodebuild -project SmikrWecker.xcodeproj -scheme SmikrWecker -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
+            CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" build > build-sim.log 2>&1 \
+            || { grep -E "error:" build-sim.log | sort -u | head -20 | sed 's/^/::warning::SIM /'; exit 1; }
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(k,x["udid"]) for k,v in d.items() if "iOS-26" in k for x in v if x["name"].startswith("iPhone") and "Pro" in x["name"]]
+          c+=[(k,x["udid"]) for k,v in d.items() if "iOS-26" in k for x in v if x["name"].startswith("iPhone")]
+          print(sorted(c)[-1][1] if c else "")')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "06:45" --batteryLevel 100 --batteryState charged || true
+          xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/SmikrWecker.app
+          mkdir -p bilder
+          for s in alarms objects more challenge math; do
+            xcrun simctl launch --terminate-running-process "$UDID" de.smikr.wecker -demo $s
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "bilder/$s.png"
+          done
+          xcrun simctl launch --terminate-running-process "$UDID" de.smikr.wecker -demo roulette
+          sleep 3.5
+          xcrun simctl io "$UDID" screenshot "bilder/roulette-dreht.png"
+          sleep 6
+          xcrun simctl io "$UDID" screenshot "bilder/roulette-fertig.png"
+          ls -la bilder
+
+      - name: Simulator-Bilder hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilder
+          path: |
+            bilder/*.png
+            build-sim.log
